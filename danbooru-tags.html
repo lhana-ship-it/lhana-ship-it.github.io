@@ -22,6 +22,8 @@ footer{position:fixed;left:0;right:0;bottom:0;background:var(--cd);border-top:2p
 .mkd{outline:2px solid var(--ac);outline-offset:1px}.mkd::before{content:'✓ ';font-weight:700}
 .sth{position:sticky;top:var(--hh,52px);z-index:4;background:var(--bg);padding:2px 0 4px;border-bottom:1px solid var(--bd)}.sth .bar{margin:4px 0}.cat{flex-wrap:nowrap;overflow-x:auto}.cat>*{flex:none}
 footer.mini .tg,footer.mini .chips,footer.mini .out,footer.mini .mu,footer.mini label{display:none}.dlg{max-height:80vh;overflow:auto}.dlg input{width:100%;margin:6px 0}.ok{color:var(--ac)}.rgs{flex:0 0 100%;display:flex;flex-wrap:wrap;gap:4px}.rg{font-size:12px;padding:2px 10px;border-radius:999px;color:var(--ac);border-color:var(--ac)}.lk{display:inline-block;padding:6px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--cd);color:inherit;text-decoration:none;line-height:1.5}.cn{opacity:.65;font-size:11px;margin-left:3px}.ch.bk{border-style:dashed;background:var(--bg)}.dlg textarea{width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:6px}summary{cursor:pointer;padding:8px 0;font-weight:600}
+.cw{flex:1;min-width:0;display:flex;gap:4px}.cx{background:#dc2626;color:#fff;border-color:#dc2626;font-weight:700}
+.gc{display:flex;gap:8px;padding:8px 0;border-bottom:1px solid var(--bd)}.thm{flex:0 0 31%;max-width:130px;aspect-ratio:1;align-self:flex-start;display:flex;align-items:center;justify-content:center;border:1px dashed var(--bd);border-radius:8px;overflow:hidden;color:var(--mu);font-size:13px}.thm img{width:100%;height:100%;object-fit:contain}.gi{flex:1;min-width:0}.gi .mu{max-height:4.5em;overflow:hidden;word-break:break-all}.gi select{max-width:100%;font-size:13px;padding:3px 6px}.gb{display:flex;flex-direction:column;gap:6px}
 </style></head><body>
 <header><b>タグ帳</b><nav id="nav"><button data-a="tab" data-v="t">タグ</button><button data-a="tab" data-v="s">検索・取込</button><button data-a="tab" data-v="r">関連</button><button data-a="tab" data-v="g">グループ・保存</button></nav></header>
 <main id="m"></main><footer id="o"></footer><div id="dl"></div>
@@ -29,15 +31,16 @@ footer.mini .tg,footer.mini .chips,footer.mini .out,footer.mini .mu,footer.mini 
 const $=s=>document.querySelector(s),L=localStorage,W=[1,1.1,1.2,1.3,0.9,0.8];
 const h=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const seed={品質:'masterpiece best_quality amazing_quality absurdres',構図:'from_above from_below from_side close-up upper_body full_body portrait looking_at_viewer dutch_angle',表情:'smile open_mouth blush serious closed_eyes',髪型:'long_hair short_hair twintails ponytail braid bob_cut',光:'backlighting sunlight light_rays soft_lighting'};
-let S,D=[],tab='t',th='',q='',sq='',byUse=0,edit=0,msg='',flash='',addTo='',big=0,sc='',CM=new Map(),DM=new Map(),AL=[],IM=new Map(),rres=[],rmsg='',rqv='',rc='',open={},addSb='',multi=0,imo=0,mini=0,MS=new Set();
+let S,D=[],tab='t',th='',q='',sq='',byUse=0,edit=0,msg='',flash='',addTo='',big=0,sc='',CM=new Map(),DM=new Map(),AL=[],IM=new Map(),rres=[],rmsg='',rqv='',rc='',gthv='*',gdst='',gopen={},IMG=new Map(),open={},addSb='',multi=0,imo=0,mini=0,MS=new Set();
 try{S=JSON.parse(L.getItem('dtm'))}catch(e){}
 S=S||{sub:{},themes:Object.fromEntries(Object.entries(seed).map(([k,v])=>[k,v.split(' ')])),groups:{},use:{},sel:[],sp:1,esc:1};
 const ps=t=>t.split('\n').filter(Boolean).map(l=>{const p=l.split(',');return[p[0],+p[1]||0,p[2]>=0&&p[2]!==''?+p[2]:-1]});
 const idb=()=>new Promise((ok,ng)=>{const r=indexedDB.open('dtm',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>ok(r.result);r.onerror=()=>ng(r.error)});
 const idbGet=async k=>{const d=await idb();return new Promise((ok,ng)=>{const q=d.transaction('k').objectStore('k').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ng(q.error)})};
 const idbSet=async(k,v)=>{const d=await idb();return new Promise((ok,ng)=>{const t=d.transaction('k','readwrite');t.objectStore('k').put(v,k);t.oncomplete=ok;t.onerror=()=>ng(t.error)})};
+const idbDel=async k=>{const d=await idb();d.transaction('k','readwrite').objectStore('k').delete(k)};
 const CN={0:'一般',1:'作者',3:'作品',4:'キャラ',5:'メタ'},mk=()=>{CM=new Map(D.map(d=>[d[0],d[2]]));DM=new Map(D.map(d=>[d[0],d]))},kc=t=>{const c=CM.get(t);return c>=0?' k'+c:''};mk();
-S.sub=S.sub||{};S.sm=S.sm||'r';if(S.tc===undefined)S.tc=1;
+S.sub=S.sub||{};S.sm=S.sm||'r';if(S.tc===undefined)S.tc=1;S.gt=S.gt||{};S.gm=S.gm||{};
 const save=()=>{try{L.setItem('dtm',JSON.stringify(S))}catch(e){}};
 const setD=async a=>{const m=new Map(D.map(d=>[d[0],d]));a.forEach(d=>{const o=m.get(d[0]);m.set(d[0],o&&d[2]<0?[d[0],d[1],o[2]]:d)});D=[...m.values()].sort((x,y)=>y[1]-x[1]);mk();const t=D.map(x=>x.join(',')).join('\n');try{await idbSet('dd',t);try{L.removeItem('dd')}catch(e){}return''}catch(e){try{L.setItem('dd',t);return''}catch(e){return' ※保存に失敗しました(今回のみ有効)'}}};
 const fmt=x=>{if(x.b||x.r)return x.t;let n=x.t;if(S.sp)n=n.replace(/_/g,' ');if(S.esc)n=n.replace(/[()]/g,'\\$&');return x.w==1?n:`(${n}:${x.w})`};
@@ -56,6 +59,26 @@ const RL=()=>{const k=sq.trim().replace(/ /g,'_');if(!k&&sc==='')return`<p class
 const x=[];if(k)for(const[al,cn]of AL)if(al.includes(k)){const d=DM.get(cn);if(d&&!r.includes(d)&&(sc===''||d[2]==sc)&&!x.some(e=>e[0]==d)){x.push([d,al]);if(x.length>=20)break}}
 return r.map(d=>row(d,(CN[d[2]]||'')+' '+fn(d[1]))).join('')+x.map(([d,al])=>row(d,`別名 ${h(al)} → `+(CN[d[2]]||'')+' '+fn(d[1]))).join('')||'<p class="mu">該当するタグがありません</p>'};
 const th_=Object.keys;
+const gsel=(a,v)=>`<select ${a}><option value="">未分類</option>${Object.keys(S.gt).map(t=>`<option value="${h(t)}"${v==t?' selected':''}>${h(t)}</option>`+S.gt[t].map(n=>`<option value="${h(t+'\t'+n)}"${v==t+'\t'+n?' selected':''}>　└ ${h(n)}</option>`).join('')).join('')}</select>`;
+const gm=n=>S.gm[n]||{};
+const card=n=>{const m=gm(n),u=IMG.get(m.img),v=S.gt[m.t]?m.t+(S.gt[m.t].includes(m.s)?'\t'+m.s:''):'';
+return`<div class="gc"><label class="thm">${u?`<img src="${h(u)}" alt="">`:'＋画像'}<input type="file" accept="image/*" data-g="${h(n)}" hidden></label><div class="gi"><b>${h(n)}</b><div class="mu">${h(S.groups[n].map(x=>x.t).join(', '))}</div>${gsel(`data-gm="${h(n)}"`,v)}${u?` <button class="rg" data-a="gix" data-v="${h(n)}">画像を削除</button>`:''}</div><div class="gb"><button data-a="ga" data-v="${h(n)}">追加</button><button data-a="gr" data-v="${h(n)}">置換</button><button data-a="gd" data-v="${h(n)}">削除</button></div></div>`};
+const cards=a=>a.map(card).join('');
+const GL=()=>{const all=Object.keys(S.groups),none='<p class="mu">グループはありません</p>';
+if(gthv=='*')return cards(all)||none;
+if(!S.gt[gthv])return cards(all.filter(n=>!S.gt[gm(n).t]))||none;
+const sb=S.gt[gthv],mine=all.filter(n=>gm(n).t==gthv),rs=mine.filter(n=>!sb.includes(gm(n).s));
+return sb.map(x=>{const a=mine.filter(n=>gm(n).s==x),o=gopen[gthv+'\t'+x];return`<div data-gsb="${h(x)}"><button class="sh" data-a="gso" data-v="${h(x)}">${o?'▼':'▶'} ${h(x)} <i>${a.length}</i></button>${o?cards(a)||none:''}</div>`}).join('')+(sb.length?`<p class="mu">サブテーマなし ${rs.length}</p>`:'')+(cards(rs)||(sb.length?'':none))};
+const GV=()=>{if(gthv&&gthv!='*'&&!S.gt[gthv])gthv='*';const c=(v,n)=>`<button class="c${gthv===v?' on':''}" data-a="gth" data-v="${h(v)}">${h(n)}</button>`;
+const dst=gdst||(S.gt[gthv]?gthv:'');
+return`<div class="bar"><input id="gn" placeholder="グループ名"></div><div class="bar"><span class="mu">保存先</span>${gsel('id="gdst"',dst)}<button data-a="gs">現在の選択を保存</button></div>
+<div class="bar"><span class="seg"><button class="${edit?'':'on'}" data-a="mode" data-v="n">通常</button><button class="${edit?'on':''}" data-a="mode" data-v="e">編集</button></span></div>
+<div class="chips">${c('*','全て')}${Object.keys(S.gt).map(t=>c(t,t)).join('')}${c('','未分類')}</div>${edit?'<p class="mu">編集中: テーマ・サブテーマをタップで名称変更/削除</p>':'<p class="mu">テーマ・サブテーマは長押しで並び替え</p>'}<div id="gl">${GL()}</div>
+<div class="bar"><input id="gnt" placeholder="新しいテーマ名"><button data-a="gat">テーマを追加</button></div>${S.gt[gthv]?`<div class="bar"><input id="gns" placeholder="サブテーマ名"><button data-a="gas">サブテーマを追加</button></div>`:''}<hr>
+<b>バックアップ</b><div class="bar"><button data-a="bkx">書き出し</button><button data-a="bki">読み込み</button></div><p class="mu">画像はファイル保存にのみ含まれます(コピーには含まれません)。辞書・別名・含意は、書き出し時に含めるか選べます。</p>`};
+const gedit=(k,n)=>{pd=[k,n];$('#dl').innerHTML=`<div class="dlg"><p>グループの${k=='t'?'テーマ':'サブテーマ'}を編集</p><input id="rn" value="${h(n)}"><div><button data-a="dn">やめる</button><button class="pri" data-a="gny">名称変更</button><button class="dgr" data-a="gdl">削除</button></div></div>`};
+const dropImg=id=>{if(id&&!Object.values(S.gm).some(m=>m.img==id)){IMG.delete(id);idbDel('img:'+id).catch(()=>{})}};
+const shrink=f=>new Promise((ok,ng)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const r=Math.min(1,360/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*r));c.height=Math.max(1,Math.round(im.height*r));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',0.8))};im.onerror=()=>{URL.revokeObjectURL(u);ng()};im.src=u});
 const V={
 t:()=>`<div class="bar"><input id="q" placeholder="絞り込み(部分一致)" value="${h(q)}"><select id="sm">${[['r','登録順'],['n','名前順'],['u','使用順'],['c','件数順']].map(([v,n])=>`<option value="${v}"${S.sm==v?' selected':''}>${n}</option>`).join('')}</select></div><div class="bar"><span class="seg">${[['n','通常'],['m','複数選択'],['e','編集']].map(([v,n])=>`<button class="${(edit?'e':multi?'m':'n')==v?'on':''}" data-a="mode" data-v="${v}">${n}</button>`).join('')}</span></div>
 <div class="chips"><button class="c${th?'':' on'}" data-a="th" data-v="">全て</button>${th_(S.themes).map(k=>`<button class="c${th==k?' on':''}" data-a="th" data-v="${h(k)}">${h(k)}</button>`).join('')}</div>
@@ -72,9 +95,7 @@ s:()=>`<div class="sth"><div class="bar"><input id="sq" placeholder="辞書か�
 <div class="bar"><select id="cat"><option value="0">一般</option><option value="4">キャラ</option><option value="3">作品</option><option value="1">作者</option><option value="5">メタ</option><option value="">全て</option></select>投稿数<input id="mc" type="number" value="10" min="0" style="max-width:5em">以下を除外</div><div class="bar">最大<input id="pg" type="number" value="200" min="1" max="1000" style="max-width:5em">ページ(1000件/頁)<button data-a="api">APIから取込</button></div>
 <div class="bar"><label class="btn">CSVを読込<input type="file" id="cf" accept=".csv,.txt" hidden></label><span class="mu">形式: タグ名,件数 または タグ名,カテゴリ番号,件数</span></div><div class="bar"><button data-a="ial">別名を取込</button><button data-a="iim">含意を取込</button><span class="mu">別名 ${AL.length} 件 / 含意 ${[...IM.values()].reduce((n,a)=>n+a.length,0)} 件</span></div></details>`,
 r:()=>`<div class="bar"><input id="rq" placeholder="基準タグ(空なら最後に選択したタグ)" value="${h(rqv)}"><button data-a="rel">関連を取得</button></div><div class="chips cat">${[['','全て'],[0,'一般'],[4,'キャラ'],[3,'作品'],[1,'作者'],[5,'メタ']].map(([v,n])=>`<button class="t${rc===String(v)?' on':''}${v===''?'':' k'+v}" data-a="rcf" data-v="${v}">${n}</button>`).join('')}</div><p class="mu">名前タップで選択 / ＋で ${atSel()} に追加</p><p class="mu">${h(rmsg)}</p><div>${rres.filter(d=>rc===''||d[2]==rc).map(d=>row(d,(CN[d[2]]||'')+' '+(d[1]?fn(d[1])+' ':'')+'・'+d[3])).join('')}</div>`,
-g:()=>`<div class="bar"><input id="gn" placeholder="グループ名"><button data-a="gs">現在の選択を保存</button></div>
-${Object.entries(S.groups).map(([n,a])=>`<div class="r"><div><b>${h(n)}</b><div class="mu">${h(a.map(x=>x.t).join(', '))}</div></div><span><button data-a="ga" data-v="${h(n)}">追加</button> <button data-a="gr" data-v="${h(n)}">置換</button> <button data-a="gd" data-v="${h(n)}">削除</button></span></div>`).join('')||'<p class="mu">保存済みのグループはありません</p>'}<hr>
-<b>バックアップ</b><div class="bar"><button data-a="bkx">書き出し</button><button data-a="bki">読み込み</button></div><p class="mu">自分のデータ(テーマ・タグ・グループ・設定)は必ず書き出せます。辞書・別名・含意(API取得データ)は、書き出し時に含めるか選べます。読み込みは「統合」か「置き換え」を選べます。</p>`};
+g:()=>GV()};
 const red=()=>{const T=new Set(S.sel.map(x=>x.t)),o=new Set();for(const t of T){const sn=new Set([t]),q=[t];while(q.length){const c=q.pop();for(const p of IM.get(c)||[])if(!sn.has(p)){sn.add(p);q.push(p);if(T.has(p))o.add(p)}}}return[...o]};
 const rdh=()=>{const r=red();return r.length?`<div class="mu">⚠ 含意で重複の可能性: ${r.map(h).join(', ')} <button data-a="rdm">削除</button></div>`:''};
 const F=()=>{$('#o').className=(big?'big ':'')+(mini?'mini':'');$('#o').innerHTML=`<div class="chips">${S.sel.map((x,i)=>`<span class="ch${x.b?' bk':kc(x.t)||(x.c>=0?' k'+x.c:'')}"><u${x.b||x.r?'':` data-a="w" data-v="${i}"`}>${h(x.t)}${x.w==1?'':' '+x.w}</u><b data-a="rm" data-v="${i}">×</b></span>`).join('')||'<span class="mu">タグをタップで選択。選択後は名前タップで重み、ドラッグで並び替え</span>'}</div>${rdh()}<div class="out">${h(out())}</div>
@@ -82,7 +103,7 @@ const F=()=>{$('#o').className=(big?'big ':'')+(mini?'mini':'');$('#o').innerHTM
 {const o=$('#o');if(big&&!mini){const mx=innerHeight-$('header').offsetHeight-($('.sth')?$('.sth').offsetHeight+6:0)-12,h=Math.round(Math.max(120,Math.min(big==1?innerHeight*.5:mx,mx)))+'px';o.dataset.h=h;o.style.height=o.style.maxHeight=h}else{o.dataset.h='';o.style.height=o.style.maxHeight=''}}
 const c=$('#o .chips'),f0=c&&c.firstElementChild;
 if(!big&&f0&&f0.classList.contains('ch')&&f0.offsetHeight){const m=3*f0.offsetHeight+14;c.style.cssText+=`;max-height:${m}px;overflow:hidden;position:relative`;const n=[...c.children].filter(e=>e.offsetTop+e.offsetHeight>m+1).length;if(n)c.insertAdjacentHTML('afterend',`<div class="mu"><button data-a="bg" data-v="1">他${n}個を表示(拡大)</button></div>`)}};
-const R=()=>{document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==tab));document.documentElement.style.setProperty('--hh',$('header').offsetHeight+'px');$('#m').innerHTML=V[tab]();mini=0;F()};
+const R=()=>{document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==tab));document.documentElement.style.setProperty('--hh',$('header').offsetHeight+'px');$('#m').innerHTML=V[tab]();['q','nt','ns','ng','sq','pu','rq'].forEach(id=>{const i=$('#'+id);if(!i)return;const w=document.createElement('span');w.className='cw';i.replaceWith(w);w.append(i);w.insertAdjacentHTML('beforeend',`<button class="cx" data-a="cx" data-v="${id}" aria-label="入力を消去">×</button>`)});mini=0;F()};
 const copy=s=>{(navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).catch(()=>{const t=document.createElement('textarea');t.value=s;document.body.append(t);t.select();document.execCommand('copy');t.remove()})};
 const toast=m=>{let e=$('#tt');if(!e){e=document.createElement('div');e.id='tt';document.body.append(e)}e.textContent=m;e.className='show';clearTimeout(toast.t);toast.t=setTimeout(()=>{e.className=''},1600)};
 let pd=null;
@@ -104,11 +125,14 @@ const CNM={0:'general',1:'artist',3:'copyright',4:'character',5:'meta'};
 const addTag=v=>{const k=($('#at')||{}).value,sb=($('#as')||{}).value;if(!k||!S.themes[k])return-1;let n=0;if(!S.themes[k].includes(v)){S.themes[k].push(v);n=1}if(sb&&S.sub[k]&&S.sub[k][sb]&&!S.sub[k][sb].includes(v)){S.sub[k][sb].push(v);n=1}return n};
 const edlg=(k,n)=>{pd=[k,n];$('#dl').innerHTML=`<div class="dlg"><p>${k=='t'?'テーマ':'サブテーマ'}の編集</p><input id="rn" value="${h(n)}"><div><button data-a="dn">やめる</button><button class="pri" data-a="rny">名称変更</button><button class="dgr" data-a="rdl">削除</button></div></div>`};
 const alT=()=>AL.map(x=>x.join(',')).join('\n'),imT=()=>[...IM].flatMap(([a,b])=>b.map(c=>a+','+c)).join('\n'),imN=()=>[...IM.values()].reduce((n,a)=>n+a.length,0),mt=(c,a)=>[...new Set([...c.split('\n'),...a.split('\n')])].filter(Boolean).join('\n');
-const exp=inc=>{const o={app:'danbooru-tag-tool',v:2,at:new Date().toISOString(),data:S};if(inc)o.api={dict:D.map(x=>x.join(',')).join('\n'),alias:alT(),impl:imT()};return JSON.stringify(o,null,inc?0:1)};
+const exp=(inc,im)=>{const o={app:'danbooru-tag-tool',v:2,at:new Date().toISOString(),data:S};if(inc)o.api={dict:D.map(x=>x.join(',')).join('\n'),alias:alT(),impl:imT()};return (im&&IMG.size&&(o.img=Object.fromEntries(IMG)),JSON.stringify(o,null,inc||im?0:1))};
 const imMode=()=>{const r=document.querySelector('input[name=im]:checked');return r?r.value:'m'};
 const impJ=async(x,md)=>{let j;try{j=JSON.parse(x)}catch(e){return ask('JSONとして読み込めませんでした')}
 const d=j&&(j.data||j);if(!d||typeof d.themes!='object')return ask('このアプリのバックアップではないようです');
 const rp=md=='r';
+for(const id in j.img||{})if(String(j.img[id]).startsWith('data:image/')){IMG.set(id,j.img[id]);try{await idbSet('img:'+id,j.img[id])}catch(e){}}
+const og=S.gm,ng=rp?{}:{...S.gm};for(const k in d.gm||{}){const m={...(rp?{}:og[k]),...d.gm[k]};if(m.img&&!IMG.has(m.img))m.img=og[k]&&og[k].img;ng[k]=m}S.gm=ng;
+const gt=rp?{}:S.gt;for(const k in d.gt||{})gt[k]=[...new Set([...(gt[k]||[]),...d.gt[k]])];S.gt=gt;gthv='*';gdst='';
 if(rp){S.themes=d.themes||{};S.sub=d.sub||{};S.groups=d.groups||{};S.use=d.use||{};S.sel=d.sel||[];['sp','esc','sm','tc'].forEach(k=>{if(d[k]!==undefined)S[k]=d[k]});th='';open={};addTo='';addSb=''}
 else{for(const k in d.themes)S.themes[k]=[...new Set([...(S.themes[k]||[]),...d.themes[k]])];Object.assign(S.groups,d.groups);for(const k in d.sub)for(const n in d.sub[k]){S.sub[k]=S.sub[k]||{};S.sub[k][n]=[...new Set([...(S.sub[k][n]||[]),...d.sub[k][n]])]}for(const k in d.use)S.use[k]=Math.max(S.use[k]||0,d.use[k])}
 save();let n='';const a=j.api;
@@ -119,9 +143,20 @@ $('#dl').innerHTML='';R();ask(`${rp?'置き換え':'統合'}で読み込みま�
 const impGo=(x,md)=>md=='r'?ask('現在のデータを、バックアップの内容に置き換えます。よろしいですか?',()=>impJ(x,md)):impJ(x,md);
 const A={
 dn:()=>{$('#dl').innerHTML=''},
+cx:v=>{const i=$('#'+v);i.value='';if(v=='rq')rqv='';i.dispatchEvent(new Event('input',{bubbles:true}));return Promise.resolve()},
+gth:v=>{if(edit&&v&&v!='*')gedit('t',v);else{gthv=v;gdst=''}},
+gso:v=>{if(edit)gedit('s',v);else gopen[gthv+'\t'+v]=!gopen[gthv+'\t'+v]},
+gat:()=>{const n=$('#gnt').value.trim();if(!n)return;if(n=='*')return toast('その名前は使えません');S.gt[n]=S.gt[n]||[];gthv=n;gdst=''},
+gas:()=>{const n=$('#gns').value.trim(),a=S.gt[gthv];if(!n||!a)return;if(!a.includes(n))a.push(n);gopen[gthv+'\t'+n]=1},
+gny:()=>{const nn=$('#rn').value.trim(),[k,n]=pd;if(!nn||nn==n){$('#dl').innerHTML='';return}
+if(k=='t'){if(S.gt[nn]||nn=='*')return toast('その名前は使えません');rk(S.gt,n,nn);for(const g in S.gm)if(S.gm[g].t==n)S.gm[g].t=nn;if(gthv==n)gthv=nn}
+else{const a=S.gt[gthv];if(a.includes(nn))return toast('同じ名前のサブテーマがあります');a[a.indexOf(n)]=nn;for(const g in S.gm){const m=S.gm[g];if(m.t==gthv&&m.s==n)m.s=nn}gopen[gthv+'\t'+nn]=gopen[gthv+'\t'+n]}
+gdst='';$('#dl').innerHTML=''},
+gdl:()=>{const[k,n]=pd;ask(`${k=='t'?'テーマ':'サブテーマ'}「${n}」を削除しますか?(グループは残り、${k=='t'?'未分類':'サブテーマなし'}になります)`,()=>{if(k=='t'){delete S.gt[n];for(const g in S.gm)if(S.gm[g].t==n){S.gm[g].t='';S.gm[g].s=''}gthv='*'}else{S.gt[gthv]=S.gt[gthv].filter(x=>x!=n);for(const g in S.gm){const m=S.gm[g];if(m.t==gthv&&m.s==n)m.s=''}}gdst=''})},
+gix:v=>{ask(`「${v}」の画像を削除しますか?`,()=>{const id=gm(v).img;delete S.gm[v].img;dropImg(id)})},
 unr:(v,b)=>{const k=b.dataset.k,n=b.dataset.n,lb=k+(n?' › '+n:'');ask(`「${v}」を ${lb} から外しますか?${n?`(テーマ「${k}」には残ります)`:''}`,()=>{if(n){S.sub[k][n]=S.sub[k][n].filter(x=>x!=v)}else{S.themes[k]=S.themes[k].filter(x=>x!=v);for(const m in S.sub[k]||{})S.sub[k][m]=S.sub[k][m].filter(x=>x!=v)}toast(`外しました: ${v} ← ${lb}`)})},
-bkx:()=>{$('#dl').innerHTML=`<div class="dlg" style="max-width:340px"><p>バックアップの書き出し</p><label><input type="checkbox" id="xa"> API取得データも含める</label><p class="mu">辞書 ${D.length.toLocaleString()}件 / 別名 ${AL.length.toLocaleString()}件 / 含意 ${imN().toLocaleString()}件<br>目安: 自分のデータ 約${Math.max(1,Math.round(JSON.stringify(S).length/1024))}KB、含めると約${(D.length*25/1e6+AL.length*20/1e6).toFixed(1)}MB追加</p><div><button data-a="dn">やめる</button><button class="pri" data-a="xf">ファイルに保存</button><button data-a="xc">コピー</button></div></div>`},
-xf:()=>{const f=$('#xa').checked,a=document.createElement('a');a.href=URL.createObjectURL(new Blob([exp(f)],{type:'application/json'}));a.download=`danbooru-tags-${new Date().toISOString().slice(0,10).replace(/-/g,'')}${f?'-full':''}.json`;a.click();$('#dl').innerHTML='';toast('書き出しました')},
+bkx:()=>{$('#dl').innerHTML=`<div class="dlg" style="max-width:340px"><p>バックアップの書き出し</p><label><input type="checkbox" id="xa"> API取得データも含める</label><p class="mu">辞書 ${D.length.toLocaleString()}件 / 別名 ${AL.length.toLocaleString()}件 / 含意 ${imN().toLocaleString()}件<br>画像 ${IMG.size}枚 約${([...IMG.values()].reduce((a,u)=>a+u.length,0)/1e6).toFixed(1)}MB(ファイル保存のみ)<br>目安: 自分のデータ 約${Math.max(1,Math.round(JSON.stringify(S).length/1024))}KB、含めると約${(D.length*25/1e6+AL.length*20/1e6).toFixed(1)}MB追加</p><div><button data-a="dn">やめる</button><button class="pri" data-a="xf">ファイルに保存</button><button data-a="xc">コピー</button></div></div>`},
+xf:()=>{const f=$('#xa').checked,a=document.createElement('a');a.href=URL.createObjectURL(new Blob([exp(f,true)],{type:'application/json'}));a.download=`danbooru-tags-${new Date().toISOString().slice(0,10).replace(/-/g,'')}${f?'-full':''}.json`;a.click();$('#dl').innerHTML='';toast('書き出しました')},
 xc:()=>{copy(exp($('#xa').checked));$('#dl').innerHTML='';toast('コピーしました')},
 bki:()=>{$('#dl').innerHTML=`<div class="dlg" style="max-width:340px"><p>バックアップの読み込み</p><div class="bar" style="justify-content:center"><label><input type="radio" name="im" value="m" checked> 統合</label><label><input type="radio" name="im" value="r"> 置き換え</label></div><p class="mu">統合: 今のデータに追加 / 置き換え: 今のデータを入れ替え</p><label class="btn">ファイルを選択<input type="file" id="jf" accept=".json,.txt" hidden></label><p class="mu">またはJSONを貼り付け</p><textarea id="jt" rows="4"></textarea><div><button data-a="dn">やめる</button><button class="pri" data-a="ipt">貼り付けを読込</button></div></div>`},
 ipt:()=>{const x=$('#jt').value.trim();if(!x)return toast('JSONを貼り付けてください');impGo(x,imMode())},
@@ -157,10 +192,10 @@ add:v=>{const r=addTag(v);if(r<0)return ask('先にテーマを作成してく�
 w:v=>{const x=S.sel[v];if(x.b||x.r)return;x.w=W[(W.indexOf(x.w)+1)%W.length]},
 rm:v=>{S.sel.splice(v,1)},bg:v=>{big=+v},clr:()=>{if(S.sel.length)ask('選択中のタグをすべてクリアしますか?',()=>{S.sel=[]})},
 cp:()=>{const s=out();if(!s)return;S.sel.forEach(x=>{if(!x.b&&!x.r)S.use[x.t]=(S.use[x.t]||0)+1});copy(s);flash='コピーしました';setTimeout(()=>{flash='';F()},1500)},
-gs:()=>{const n=$('#gn').value.trim();if(!n||!S.sel.length)return ask('グループ名とタグの選択が必要です');S.groups[n]=S.sel.map(x=>({...x}))},
+gs:()=>{const n=$('#gn').value.trim();if(!n||!S.sel.length)return ask('グループ名とタグの選択が必要です');const[t='',u='']=$('#gdst').value.split('\t');S.groups[n]=S.sel.map(x=>({...x}));S.gm[n]={...S.gm[n],t,s:u};toast('保存しました: '+n)},
 ga:v=>{S.groups[v].forEach(x=>{if(x.b||!S.sel.some(y=>y.t==x.t))S.sel.push({...x})})},
 gr:v=>{S.sel=S.groups[v].map(x=>({...x}))},
-gd:v=>{ask(`「${v}」を削除しますか?`,()=>{delete S.groups[v]})},
+gd:v=>{ask(`「${v}」を削除しますか?`,()=>{delete S.groups[v];const id=gm(v).img;delete S.gm[v];dropImg(id)})},
 
 api:async()=>{const n=Math.min(+$('#pg').value||200,1000),N=+$('#mc').value||0,c=$('#cat').value,a=[];let f='',end=0;
 for(let p=1;p<=n;p++){try{$('#st').textContent=`取得中 ${p}/${n}頁 (${a.length}件)`;const r=await fetch(`https://danbooru.donmai.us/tags.json?limit=1000&page=${p}&search[hide_empty]=yes&search[is_deprecated]=no&search[order]=count${c?'&search[category]='+c:''}`);if(!r.ok)throw r.status;const j=await r.json(),g=j.filter(x=>x.post_count>N);g.forEach(x=>a.push([x.name,x.post_count,x.category]));if(g.length<j.length||!j.length){end=1;break}await new Promise(r=>setTimeout(r,400))}catch(e){f=`取得に失敗しました(${e})。ブラウザの制限が原因の可能性があるため、CSV読込をお使いください`;end=1;break}}
@@ -175,11 +210,11 @@ let tg_=null;
 const rk=(o,a,b)=>{const e=Object.entries(o);for(const k in o)delete o[k];e.forEach(([k,v])=>{o[k==a?b:k]=v})};
 const reo=(o,a,b,bf)=>{const ks=Object.keys(o).filter(k=>k!=a),c={...o};ks.splice(ks.indexOf(b)+(bf?0:1),0,a);for(const k in o)delete o[k];ks.forEach(k=>{o[k]=c[k]})};
 const mvTo=(to,it)=>{const sb=S.sub[th]||{};it.forEach(([s,t])=>{if(s==to)return;if(s&&sb[s])sb[s]=sb[s].filter(x=>x!=t);if(to&&!sb[to].includes(t))sb[to].push(t)})};
-const kd=t=>{let b;if(b=t.closest('#tl [data-a=tg]'))return!edit&&th&&Object.keys(S.sub[th]||{}).length?['tag',b]:0;if(b=t.closest('#tl .sh'))return['sub',b];if(b=t.closest('#m .chips [data-a=th]'))return b.dataset.v?['theme',b]:0;return 0};
-const tgt=(e,k)=>{const el=document.elementFromPoint(e.clientX,e.clientY);return el&&el.closest(k=='theme'?'#m .chips [data-a=th]':'#tl [data-sb]')};
+const kd=t=>{let b;if(b=t.closest('#tl [data-a=tg]'))return!edit&&th&&Object.keys(S.sub[th]||{}).length?['tag',b]:0;if(b=t.closest('#tl .sh'))return['sub',b];if(b=t.closest('#gl .sh'))return['gsub',b];if(b=t.closest('#m .chips [data-a=gth]'))return b.dataset.v&&b.dataset.v!='*'?['gtheme',b]:0;if(b=t.closest('#m .chips [data-a=th]'))return b.dataset.v?['theme',b]:0;return 0};
+const tgt=(e,k)=>{const el=document.elementFromPoint(e.clientX,e.clientY);return el&&el.closest(k=='theme'?'#m .chips [data-a=th]':k=='gtheme'?'#m .chips [data-a=gth]':k=='gsub'?'#gl [data-gsb]':'#tl [data-sb]')};
 const hl=o=>{document.querySelectorAll('.dz').forEach(x=>x.classList.remove('dz'));const z=tgt({clientX:o.cx,clientY:o.cy},o.k);z&&z.classList.add('dz')};
 const mg=o=>{o.g.style.left=o.cx-30+'px';o.g.style.top=o.cy-34+'px'};
-const go=o=>{o.on=1;const g=o.b.cloneNode(true);g.classList.add('gh');if(o.k=='sub')g.style.width=o.b.offsetWidth+'px';
+const go=o=>{o.on=1;const g=o.b.cloneNode(true);g.classList.add('gh');if(o.k=='sub'||o.k=='gsub')g.style.width=o.b.offsetWidth+'px';
 if(o.k=='tag'&&multi){MS.add(o.s+'\t'+o.t);o.it=[...MS].map(x=>x.split('\t'));if(o.it.length>1)g.textContent=o.it.length+'個'}else o.it=[[o.s,o.t]];
 o.g=g;document.body.append(g);o.b.classList.add('dg');
 o.iv=setInterval(()=>{const top=$('header').offsetHeight+50,bot=innerHeight-$('#o').offsetHeight-40;if(o.cy<top)scrollBy(0,-14);else if(o.cy>bot)scrollBy(0,14);hl(o)},40);navigator.vibrate&&navigator.vibrate(15)};
@@ -190,18 +225,24 @@ document.addEventListener('pointermove',e=>{const o=tg_;if(!o)return;o.cx=e.clie
 const z=n=='pointerup'?tgt(e,o.k):null;
 if(z){if(o.k=='tag'){mvTo(z.dataset.sb,o.it);if(multi)MS.clear()}
 else if(o.k=='sub'){const a=z.dataset.sb;if(a&&a!=o.n){const r=z.querySelector('.sh').getBoundingClientRect();reo(S.sub[th],o.n,a,e.clientY<r.top+r.height/2)}}
+else if(o.k=='gtheme'){const a=z.dataset.v;if(a&&a!='*'&&a!=o.n){const r=z.getBoundingClientRect();reo(S.gt,o.n,a,e.clientX<r.left+r.width/2)}}
+else if(o.k=='gsub'){const a=z.dataset.gsb;if(a!=o.n){const r=z.querySelector('.sh').getBoundingClientRect(),l=S.gt[gthv].filter(x=>x!=o.n);l.splice(l.indexOf(a)+(e.clientY<r.top+r.height/2?0:1),0,o.n);S.gt[gthv]=l}}
 else{const a=z.dataset.v;if(a&&a!=o.n){const r=z.getBoundingClientRect();reo(S.themes,o.n,a,e.clientX<r.left+r.width/2)}}
 save()}
 R()}));
 document.addEventListener('touchmove',e=>{if(tg_&&tg_.on)e.preventDefault()},{passive:false});
+document.addEventListener('mousedown',e=>{if(e.target.closest('.cx'))e.preventDefault()});
 document.addEventListener('contextmenu',e=>{if(tg_)e.preventDefault()});
 document.addEventListener('toggle',e=>{if(e.target.id=='im')imo=e.target.open},true);
 document.addEventListener('focusin',e=>{if(/^(sq|q|rq)$/.test(e.target.id)){mini=1;$('#o').classList.add('mini');$('#o').style.height=$('#o').style.maxHeight=''}});
 document.addEventListener('focusout',e=>{if(/^(sq|q|rq)$/.test(e.target.id)){mini=0;$('#o').classList.remove('mini');$('#o').style.height=$('#o').style.maxHeight=$('#o').dataset.h||''}});
 document.addEventListener('click',e=>{if(sup)return;const b=e.target.closest('[data-a]'),f=b&&A[b.dataset.a];if(!f)return;if(f(b.dataset.v,b) instanceof Promise)return;save();R()});
 document.addEventListener('input',e=>{const i=e.target.id;if(i=='q'){q=e.target.value;$('#tl').innerHTML=TL()}if(i=='sq'){sq=e.target.value;$('#rl').innerHTML=RL()}});
-document.addEventListener('change',e=>{const t=e.target,f=t.files&&t.files[0];if(t.id=='sm'){S.sm=t.value;save();R()}if(t.id=='at'){addTo=t.value;addSb='';R()}if(t.id=='as')addSb=t.value;
+document.addEventListener('change',e=>{const t=e.target,f=t.files&&t.files[0];
+if(t.dataset.gm!==undefined){const[a='',b='']=t.value.split('\t');S.gm[t.dataset.gm]={...S.gm[t.dataset.gm],t:a,s:b};save();R()}
+if(t.id=='gdst')gdst=t.value;
+if(t.dataset.g!==undefined&&f)shrink(f).then(async u=>{const n=t.dataset.g,id='i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),old=gm(n).img;IMG.set(id,u);let w='';try{await idbSet('img:'+id,u)}catch(e){w=' ※保存に失敗しました(今回のみ表示)'}S.gm[n]={t:'',s:'',...S.gm[n],img:id};dropImg(old);save();R();toast('画像を登録しました'+w);navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}).catch(()=>ask('画像を読み込めませんでした'));if(t.id=='sm'){S.sm=t.value;save();R()}if(t.id=='at'){addTo=t.value;addSb='';R()}if(t.id=='as')addSb=t.value;
 if(t.id=='cf'&&f)f.text().then(x=>{const a=x.split(/\r?\n/).map(l=>l.split(',')).filter(p=>p[0]&&!/^(tag|name)/i.test(p[0])).map(p=>{const f=p.length>2&&/^\d+$/.test(p[2]);return[p[0].trim(),+(f?p[2]:p[1])||0,f&&/^\d+$/.test(p[1])?+p[1]:-1]});setD(a).then(w=>{msg=`${a.length}件を読み込みました`+w;R()})});
 if(t.id=='jf'&&f)f.text().then(x=>impGo(x,imMode()))});
-R();(async()=>{let t;try{t=await idbGet('dd')}catch(e){}if(t==null)try{t=L.getItem('dd')}catch(e){}if(t){D=ps(t);mk()}try{const a=await idbGet('al'),i=await idbGet('im');if(a)setAL(a);if(i)setIM(i)}catch(e){}R()})();
+R();(async()=>{let t;try{t=await idbGet('dd')}catch(e){}if(t==null)try{t=L.getItem('dd')}catch(e){}if(t){D=ps(t);mk()}try{const a=await idbGet('al'),i=await idbGet('im');if(a)setAL(a);if(i)setIM(i)}catch(e){}for(const m of Object.values(S.gm))if(m.img)try{const u=await idbGet('img:'+m.img);u&&IMG.set(m.img,u)}catch(e){}R()})();
 </script></body></html>
